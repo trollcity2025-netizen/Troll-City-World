@@ -1,0 +1,81 @@
+/* Troll City World - Game Panels & UI Styles */
+.game-panel {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 480px; max-height: 80vh; background: rgba(20,20,40,0.95);
+    border: 2px solid rgba(255,255,255,0.2); border-radius: 12px;
+    z-index: 500; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+    font-family: 'Segoe UI', Arial, sans-serif; color: #fff;
+}
+.panel-header {
+    padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;
+}
+.panel-header h2 { margin: 0; font-size: 18px; letter-spacing: 2px; }
+.panel-close { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; pointer-events: all; }
+.panel-body { padding: 20px; overflow-y: auto; max-height: 60vh; }
+.btn-primary {
+    width: 100%; padding: 12px; margin: 8px 0; background: #e74c3c; color: #fff;
+    border: none; border-radius: 6px; font-size: 14px; font-weight: bold;
+    cursor: pointer; pointer-events: all; letter-spacing: 1px; transition: all 0.2s;
+}
+.btn-primary:hover { background: #c0392b; transform: scale(1.02); }
+.btn-secondary {
+    width: 100%; padding: 10px; margin: 4px 0; background: rgba(255,255,255,0.1);
+    color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px;
+    font-size: 13px; cursor: pointer; pointer-events: all; transition: all 0.2s;
+}
+.btn-secondary:hover { background: rgba(255,255,255,0.2); }
+.btn-guilty { padding: 15px 30px; background: #c0392b; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; pointer-events: all; margin: 5px; }
+.btn-innocent { padding: 15px 30px; background: #27ae60; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; pointer-events: all; margin: 5px; }
+.coin-balance { text-align: center; font-size: 24px; margin-bottom: 20px; padding: 15px; background: rgba(241,196,15,0.1); border-radius: 8px; }
+.coin-icon { color: #f1c40f; font-size: 28px; margin-right: 5px; }
+.coin-packages { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.coin-pkg {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px; padding: 15px; text-align: center; cursor: pointer;
+    pointer-events: all; transition: all 0.2s;
+}
+.coin-pkg:hover { background: rgba(241,196,15,0.15); border-color: #f1c40f; }
+.pkg-amount { font-size: 20px; font-weight: bold; color: #f1c40f; }
+.pkg-price { font-size: 12px; color: #aaa; margin-top: 5px; }
+.pod-item {
+    display: flex; align-items: center; padding: 12px; margin: 8px 0;
+    background: rgba(255,255,255,0.05); border-radius: 8px; cursor: pointer;
+    pointer-events: all; transition: all 0.2s;
+}
+.pod-item:hover { background: rgba(52,152,219,0.2); }
+.pod-icon {
+    width: 40px; height: 40px; background: #3498db; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; margin-right: 12px;
+}
+.pod-name { font-weight: bold; font-size: 14px; }
+.pod-users { font-size: 11px; color: #aaa; }
+.shop-card {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px; padding: 15px; margin: 8px 0; text-align: center;
+}
+.shop-card-icon {
+    width: 60px; height: 40px; margin: 0 auto 10px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 18px; color: #fff;
+}
+.shop-card-name { font-weight: bold; font-size: 16px; margin-bottom: 5px; }
+.shop-card-price { color: #f1c40f; font-size: 14px; margin-bottom: 8px; }
+.shop-card-stats { font-size: 11px; color: #aaa; margin-bottom: 10px; }
+.town-tabs { display: flex; gap: 5px; margin-bottom: 15px; }
+.tab {
+    flex: 1; padding: 10px; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 6px;
+    color: #fff; font-size: 12px; cursor: pointer; pointer-events: all;
+    transition: all 0.2s;
+}
+.tab.active { background: rgba(46,204,113,0.2); border-color: #2ecc71; }
+.court-status { text-align: center; padding: 20px; }
+.court-actions { display: flex; justify-content: center; gap: 10px; margin: 20px 0; }
+.live-indicator {
+    position: absolute; top: 10px; left: 10px; padding: 5px 15px;
+    background: #c0392b; border-radius: 4px; font-weight: bold; font-size: 12px;
+    animation: pulse 1.5s infinite;
+}
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+.stream-preview { position: relative; background: #000; height: 150px; border-radius: 8px; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; color: #666; }

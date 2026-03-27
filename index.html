@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Troll City - Open World</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        overflow: hidden;
+        background: #000;
+        font-family: "Segoe UI", Arial, sans-serif;
+      }
+      canvas {
+        display: block;
+      }
+
+      #hud {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 10;
+      }
+
+      #health-bar {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        width: 200px;
+        height: 20px;
+        background: rgba(0, 0, 0, 0.6);
+        border: 2px solid #fff;
+        border-radius: 3px;
+      }
+      #health-fill {
+        height: 100%;
+        width: 100%;
+        background: linear-gradient(90deg, #e74c3c, #2ecc71);
+        transition: width 0.3s;
+        border-radius: 1px;
+      }
+      #health-text {
+        position: absolute;
+        top: 22px;
+        left: 230px;
+        color: #fff;
+        font-size: 14px;
+        font-weight: bold;
+        text-shadow: 1px 1px 2px #000;
+      }
+
+      #wanted-bar {
+        position: absolute;
+        top: 50px;
+        left: 20px;
+        display: flex;
+        gap: 5px;
+      }
+      .wanted-star {
+        width: 24px;
+        height: 24px;
+        font-size: 22px;
+        color: #555;
+        text-shadow: 1px 1px 2px #000;
+        transition: color 0.3s;
+      }
+      .wanted-star.active {
+        color: #f1c40f;
+      }
+
+      #ammo-display {
+        position: absolute;
+        bottom: 30px;
+        right: 30px;
+        color: #fff;
+        font-size: 18px;
+        font-weight: bold;
+        text-shadow: 2px 2px 4px #000;
+      }
+
+      #crosshair {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 20px;
+        height: 20px;
+        pointer-events: none;
+      }
+      #crosshair::before,
+      #crosshair::after {
+        content: "";
+        position: absolute;
+        background: rgba(255, 255, 255, 0.8);
+      }
+      #crosshair::before {
+        width: 2px;
+        height: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      #crosshair::after {
+        width: 100%;
+        height: 2px;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+
+      #minimap {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        width: 180px;
+        height: 180px;
+        background: rgba(0, 0, 0, 0.6);
+        border: 2px solid rgba(255, 255, 255, 0.5);
+        border-radius: 50%;
+        overflow: hidden;
+      }
+      #minimap-canvas {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+      }
+
+      #vehicle-info {
+        position: absolute;
+        bottom: 80px;
+        right: 30px;
+        color: #fff;
+        font-size: 14px;
+        text-shadow: 2px 2px 4px #000;
+        display: none;
+      }
+      #speed-display {
+        font-size: 32px;
+        font-weight: bold;
+      }
+
+      #mission-info {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        color: #fff;
+        font-size: 13px;
+        text-shadow: 1px 1px 3px #000;
+        text-align: right;
+        max-width: 300px;
+      }
+
+      #controls-hint {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 11px;
+        text-align: center;
+      }
+
+      #message-display {
+        position: absolute;
+        top: 30%;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #fff;
+        font-size: 24px;
+        font-weight: bold;
+        text-shadow: 2px 2px 6px #000;
+        opacity: 0;
+        transition: opacity 0.5s;
+        text-align: center;
+      }
+
+      #death-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 0, 0, 0.3);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        z-index: 100;
+      }
+      #death-screen h1 {
+        color: #fff;
+        font-size: 48px;
+        text-shadow: 3px 3px 6px #000;
+        margin-bottom: 20px;
+      }
+      #death-screen p {
+        color: #ccc;
+        font-size: 18px;
+      }
+
+      #start-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        z-index: 200;
+      }
+      #start-screen h1 {
+        color: #e74c3c;
+        font-size: 64px;
+        font-weight: 900;
+        text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.5);
+        margin-bottom: 10px;
+        letter-spacing: 4px;
+      }
+      #start-screen h2 {
+        color: #f1c40f;
+        font-size: 20px;
+        margin-bottom: 40px;
+        letter-spacing: 8px;
+        text-transform: uppercase;
+      }
+      #start-screen button {
+        padding: 15px 50px;
+        font-size: 20px;
+        background: #e74c3c;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        pointer-events: all;
+        border-radius: 5px;
+        font-weight: bold;
+        letter-spacing: 2px;
+        transition: all 0.3s;
+      }
+      #start-screen button:hover {
+        background: #c0392b;
+        transform: scale(1.05);
+      }
+      .controls-info {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 13px;
+        margin-top: 30px;
+        text-align: center;
+        line-height: 2;
+      }
+
+      #weapon-switch {
+        position: absolute;
+        bottom: 30px;
+        right: 120px;
+        color: #fff;
+        font-size: 14px;
+        text-shadow: 1px 1px 3px #000;
+      }
+      #controller-status {
+        position: absolute;
+        top: 85px;
+        left: 20px;
+        color: #2ecc71;
+        font-size: 12px;
+        text-shadow: 1px 1px 2px #000;
+        display: none;
+      }
+      #online-count {
+        position: absolute;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 11px;
+        text-shadow: 1px 1px 2px #000;
+      }
+
+      /* Panel styles */
+      .game-panel {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 520px;
+        max-height: 80vh;
+        background: rgba(15, 15, 35, 0.96);
+        border: 2px solid rgba(255, 255, 255, 0.15);
+        border-radius: 14px;
+        z-index: 500;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+        font-family: "Segoe UI", Arial, sans-serif;
+        color: #fff;
+      }
+      .panel-header {
+        padding: 16px 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .panel-header h2 {
+        margin: 0;
+        font-size: 16px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+      }
+      .panel-close {
+        background: none;
+        border: none;
+        color: #fff;
+        font-size: 26px;
+        cursor: pointer;
+        pointer-events: all;
+        opacity: 0.7;
+      }
+      .panel-close:hover {
+        opacity: 1;
+      }
+      .panel-body {
+        padding: 20px;
+        overflow-y: auto;
+        max-height: 60vh;
+      }
+      .btn-primary {
+        width: 100%;
+        padding: 13px;
+        margin: 6px 0;
+        background: linear-gradient(135deg, #e74c3c, #c0392b);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        pointer-events: all;
+        letter-spacing: 1px;
+        transition: all 0.2s;
+      }
+      .btn-primary:hover {
+        transform: scale(1.02);
+        box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+      }
+      .btn-secondary {
+        width: 100%;
+        padding: 10px;
+        margin: 4px 0;
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 8px;
+        font-size: 13px;
+        cursor: pointer;
+        pointer-events: all;
+        transition: all 0.2s;
+      }
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+      .btn-guilty {
+        padding: 15px 35px;
+        background: linear-gradient(135deg, #c0392b, #922b21);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        pointer-events: all;
+        margin: 5px;
+        transition: all 0.2s;
+      }
+      .btn-guilty:hover {
+        transform: scale(1.05);
+      }
+      .btn-innocent {
+        padding: 15px 35px;
+        background: linear-gradient(135deg, #27ae60, #1e8449);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        pointer-events: all;
+        margin: 5px;
+        transition: all 0.2s;
+      }
+      .btn-innocent:hover {
+        transform: scale(1.05);
+      }
+      .coin-balance {
+        text-align: center;
+        font-size: 22px;
+        margin-bottom: 20px;
+        padding: 18px;
+        background: linear-gradient(
+          135deg,
+          rgba(241, 196, 15, 0.15),
+          rgba(241, 196, 15, 0.05)
+        );
+        border-radius: 10px;
+        border: 1px solid rgba(241, 196, 15, 0.2);
+      }
+      .coin-packages {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 10px;
+      }
+      .coin-pkg {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 18px;
+        text-align: center;
+        cursor: pointer;
+        pointer-events: all;
+        transition: all 0.3s;
+      }
+      .coin-pkg:hover {
+        background: rgba(241, 196, 15, 0.12);
+        border-color: #f1c40f;
+        transform: translateY(-2px);
+      }
+      .pkg-amount {
+        font-size: 22px;
+        font-weight: bold;
+        color: #f1c40f;
+      }
+      .pkg-price {
+        font-size: 12px;
+        color: #aaa;
+        margin-top: 6px;
+      }
+      .pod-item {
+        display: flex;
+        align-items: center;
+        padding: 14px;
+        margin: 8px 0;
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 10px;
+        cursor: pointer;
+        pointer-events: all;
+        transition: all 0.2s;
+        border: 1px solid transparent;
+      }
+      .pod-item:hover {
+        background: rgba(52, 152, 219, 0.15);
+        border-color: #3498db;
+      }
+      .pod-icon {
+        width: 44px;
+        height: 44px;
+        background: linear-gradient(135deg, #3498db, #2980b9);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 14px;
+        font-size: 16px;
+      }
+      .pod-name {
+        font-weight: bold;
+        font-size: 14px;
+      }
+      .pod-users {
+        font-size: 11px;
+        color: #7f8c8d;
+        margin-top: 2px;
+      }
+      .shop-card {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 18px;
+        margin: 8px 0;
+        text-align: center;
+        transition: all 0.2s;
+      }
+      .shop-card:hover {
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+      .shop-card-icon {
+        width: 70px;
+        height: 45px;
+        margin: 0 auto 12px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 20px;
+        color: #fff;
+      }
+      .shop-card-name {
+        font-weight: bold;
+        font-size: 16px;
+        margin-bottom: 4px;
+      }
+      .shop-card-price {
+        color: #f1c40f;
+        font-size: 15px;
+        margin-bottom: 6px;
+        font-weight: bold;
+      }
+      .shop-card-stats {
+        font-size: 11px;
+        color: #7f8c8d;
+        margin-bottom: 12px;
+      }
+      .town-tabs {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 16px;
+      }
+      .tab {
+        flex: 1;
+        padding: 11px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        color: #fff;
+        font-size: 12px;
+        cursor: pointer;
+        pointer-events: all;
+        transition: all 0.2s;
+        font-weight: bold;
+        letter-spacing: 1px;
+      }
+      .tab.active {
+        background: rgba(46, 204, 113, 0.15);
+        border-color: #2ecc71;
+      }
+      .tab:hover {
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .court-status {
+        text-align: center;
+        padding: 20px;
+      }
+      .court-actions {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin: 20px 0;
+      }
+      .live-indicator {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        padding: 6px 16px;
+        background: #c0392b;
+        border-radius: 6px;
+        font-weight: bold;
+        font-size: 12px;
+        animation: pulse 1.5s infinite;
+      }
+      .live-indicator.active {
+        background: #27ae60;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+      .stream-preview {
+        position: relative;
+        background: #0a0a0a;
+        height: 160px;
+        border-radius: 10px;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #444;
+        font-size: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .tab-content {
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="start-screen">
+      <h1>TROLL CITY</h1>
+      <h2>Open World</h2>
+      <button onclick="startGame()">PLAY</button>
+      <div class="controls-info">
+        <strong>Keyboard & Mouse:</strong><br />
+        WASD - Move &nbsp;|&nbsp; Mouse - Look &nbsp;|&nbsp; Click - Shoot<br />
+        E - Enter/Exit Vehicle &nbsp;|&nbsp; F - Interact with Buildings<br />
+        Shift - Run &nbsp;|&nbsp; R - Reload &nbsp;|&nbsp; 1/2 - Switch
+        Weapon<br />
+        Tab - Mission Log &nbsp;|&nbsp; Esc - Release Mouse<br /><br />
+        <strong>Xbox Controller:</strong><br />
+        Left Stick - Move &nbsp;|&nbsp; Right Stick - Look<br />
+        A - Interact &nbsp;|&nbsp; X - Enter Vehicle &nbsp;|&nbsp; B - Reload<br />
+        Right Trigger - Shoot &nbsp;|&nbsp; LB/RB - Switch Weapon<br />
+        Left Stick Click - Run &nbsp;|&nbsp; Start - Pause
+      </div>
+    </div>
+
+    <div id="hud">
+      <div id="health-bar"><div id="health-fill"></div></div>
+      <div id="health-text">100</div>
+      <div id="wanted-bar">
+        <div class="wanted-star">★</div>
+        <div class="wanted-star">★</div>
+        <div class="wanted-star">★</div>
+        <div class="wanted-star">★</div>
+        <div class="wanted-star">★</div>
+      </div>
+      <div id="crosshair"></div>
+      <div id="ammo-display">30 / 90</div>
+      <div id="weapon-switch">Pistol</div>
+      <div id="minimap">
+        <canvas id="minimap-canvas" width="180" height="180"></canvas>
+      </div>
+      <div id="vehicle-info">
+        <div id="speed-display">0</div>
+        <div>MPH</div>
+      </div>
+      <div id="mission-info"></div>
+      <div id="controller-status">Xbox Controller Connected</div>
+      <div id="online-count"></div>
+      <div id="controls-hint">
+        WASD Move | E Vehicle | Click Shoot | F Interact
+      </div>
+      <div id="message-display"></div>
+    </div>
+
+    <div id="death-screen">
+      <h1>WASTED</h1>
+      <p>Respawning...</p>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js?v=2"></script>
+    <script src="supabase-sync.js?v=2"></script>
+    <script src="gamepad.js?v=2"></script>
+    <script src="wanted.js?v=2"></script>
+    <script src="player.js?v=2"></script>
+    <script src="vehicles.js?v=2"></script>
+    <script src="npcs.js?v=2"></script>
+    <script src="city-builder.js?v=3"></script>
+    <script src="buildings.js?v=2"></script>
+    <script src="game.js?v=2"></script>
+  </body>
+</html>
